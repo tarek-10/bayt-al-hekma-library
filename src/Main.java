@@ -1,216 +1,220 @@
-
 import java.util.Scanner;
 
 public class Main {
-
-    static Scanner sc = new Scanner(System.in);
-
-    static final int STUDENTS = 5;
-    static final int SUBJECTS = 3;
+    public static void displayAllStudents(Student[] students) {
+        System.out.println("Total Students: " + Student.getStudentCount());
+        for (Student student : students) {
+            System.out.println("Student Info:");
+            student.displayInfo();
+        }
+    }
 
     public static void main(String[] args) {
-
-        String[] names = new String[STUDENTS];
-        int[][] grades = new int[STUDENTS][SUBJECTS];
-
-        // Step 1: Enter Students Data
-        for (int i = 0; i < STUDENTS; i++) {
-
-            System.out.print("Enter student " + (i + 1) + " name: ");
-            names[i] = sc.nextLine();
-
-            for (int j = 0; j < SUBJECTS; j++) {
-
-                System.out.print("Enter grade for subject "
-                        + (j + 1) + ": ");
-
-                int grade = sc.nextInt();
-
-                while (grade < 0 || grade > 100) {
-                    System.out.println("Invalid grade.");
-
-                    System.out.print("Enter grade again: ");
-                    grade = sc.nextInt();
-                }
-
-                grades[i][j] = grade;
-            }
-
-            sc.nextLine();
-        }
-
-        // Step 2: Main Menu
-        int choice;
+        Scanner sc = new Scanner(System.in);
+        int studentNumber;
 
         do {
+            System.out.println("Enter number of students:");
+            studentNumber = sc.nextInt();
 
-            System.out.println("\n===== Student Grade Management System =====");
-            System.out.println("1. Show All Students names.");
-            System.out.println("2. Show all Students grades in each subject.");
-            System.out.println("3. Search Student by name.");
-            System.out.println("4. Count Passed Students.");
-            System.out.println("5. Display Subject Statistics.");
-            System.out.println("0. Exit");
+        } while (studentNumber <= 0);
+        Student[] students = new Student[studentNumber];
+        for (int i = 0; i < studentNumber; i++) {
 
-            System.out.print("Enter your choice: ");
-            choice = sc.nextInt();
+            boolean isExist = false;
+            int id;
+            do {
+                isExist = false;
+
+                System.out.println("Enter student ID:");
+                id = sc.nextInt();
+                for (int j = 0; j < i; j++) {
+                    if (students[j].getId() == id) {
+                        System.out.println("Student ID is already in use");
+                        isExist = true;
+                        break;
+                    }
+                }
+
+            } while (isExist);
+            String name = "";
+            double mathGrade = 0;
+            double scienceGrade = 0;
             sc.nextLine();
+            do {
+                System.out.println("Enter student name:");
 
+                name = sc.nextLine();
+
+            } while (name == null || name.isEmpty());
+            do {
+
+                System.out.println("Enter student math grade:");
+                mathGrade = sc.nextDouble();
+
+                if (mathGrade < 0 || mathGrade > 100) {
+                    System.out.println("Invalid grade! Enter a value between 0 and 100.");
+                }
+
+            } while (mathGrade < 0 || mathGrade > 100);
+            do {
+
+                System.out.println("Enter student science grade:");
+                scienceGrade = sc.nextDouble();
+
+                if (scienceGrade < 0 || scienceGrade > 100) {
+                    System.out.println("Invalid grade! Enter a value between 0 and 100.");
+                }
+
+            } while (scienceGrade < 0 || scienceGrade > 100);
+
+            students[i] = new Student(id, name, mathGrade, scienceGrade);
+            System.out.println("====================================");
+
+        }
+        startMenu(students, sc);
+    }
+
+    public static void displayMenu() {
+        /*
+         *  Display All Students
+        2. Search Student by ID
+        3. Update Student Grades
+        4. Display Highest Average
+        5. Display Passed Students
+        6. Display Pass/Fail Totals
+        0. Exit
+        *
+        * */
+        System.out.println("Menu");
+        System.out.println("1. Display All Students");
+        System.out.println("2. Search Student by ID");
+        System.out.println("3. Update Student Grades");
+        System.out.println("4. Display Highest Average");
+        System.out.println("5. Display Passed Students");
+        System.out.println("6. Display Pass/Fail Totals");
+        System.out.println("0. Exit");
+    }
+
+    public static void startMenu(Student[] students, Scanner sc) {
+        int choice;
+        do {
+            displayMenu();
+            System.out.println("Enter Your Choice");
+            choice = sc.nextInt();
             switch (choice) {
-
                 case 1:
-                    showStudents(names);
+                    displayAllStudents(students);
                     break;
-
                 case 2:
-                    showGrades(names, grades);
+                    searchStudent(students, sc);
                     break;
-
                 case 3:
-                    System.out.print("Enter student name: ");
-                    String searchName = sc.nextLine();
-
-                    searchStudent(names, grades, searchName);
+                    updateStudentGrades(students, sc);
                     break;
-
                 case 4:
-                    countPassedStudents(grades);
+                    displayHighestAverage(students);
                     break;
-
                 case 5:
-                    showSubjectStatistics(grades);
+                    displayPassedStudents(students);
                     break;
-
+                case 6:
+                    displayPassFailTotals(students);
+                    break;
                 case 0:
-                    System.out.println("Goodbye!");
+                    System.out.println("Exit");
                     break;
-
                 default:
-                    System.out.println("Invalid choice.");
+                    System.out.println("Invalid Choice!");
             }
-
         } while (choice != 0);
-
-        sc.close();
     }
 
-    // Show All Students
-    public static void showStudents(String[] names) {
-
-        for (int i = 0; i < names.length; i++) {
-            System.out.println((i + 1) + ". " + names[i]);
-        }
-    }
-
-    // Show All Grades
-    public static void showGrades(String[] names, int[][] grades) {
-
-        for (int i = 0; i < names.length; i++) {
-
-            System.out.println("\nStudent: " + names[i]);
-
-            for (int j = 0; j < grades[i].length; j++) {
-
-                System.out.println("Subject " + (j + 1)
-                        + ": " + grades[i][j]
-                        + " (" + getLetterGrade(grades[i][j]) + ")");
+    public static Student searchStudentById(Student[] students, int id) {
+        for (Student student : students) {
+            if (student.getId() == id) {
+                return student;
             }
         }
+        return null;
     }
 
-    // Search Student
-    public static void searchStudent(
-            String[] names, int[][] grades, String searchName) {
-
-        boolean found = false;
-
-        for (int i = 0; i < names.length; i++) {
-
-            if (names[i].equalsIgnoreCase(searchName)) {
-
-                found = true;
-
-                System.out.println("\nStudent: " + names[i]);
-
-                for (int j = 0; j < grades[i].length; j++) {
-
-                    System.out.println("Subject " + (j + 1)
-                            + ": " + grades[i][j]
-                            + " (" + getLetterGrade(grades[i][j]) + ")");
-                }
-
-                break;
-            }
-        }
-
-        if (!found) {
-            System.out.println("Student not found.");
-        }
-    }
-
-    // Count Passed Students
-    public static void countPassedStudents(int[][] grades) {
-
-        int passed = 0;
-
-        for (int i = 0; i < grades.length; i++) {
-
-            boolean studentPassed = true;
-
-            for (int j = 0; j < grades[i].length; j++) {
-
-                if (grades[i][j] < 50) {
-                    studentPassed = false;
-                    break;
-                }
-            }
-
-            if (studentPassed) {
-                passed++;
-            }
-        }
-
-        System.out.println("Passed Students: " + passed);
-    }
-
-    // Subject Statistics
-    public static void showSubjectStatistics(int[][] grades) {
-
-        for (int j = 0; j < SUBJECTS; j++) {
-
-            int sum = 0;
-            int highest = grades[0][j];
-
-            for (int i = 0; i < grades.length; i++) {
-
-                sum += grades[i][j];
-
-                if (grades[i][j] > highest) {
-                    highest = grades[i][j];
-                }
-            }
-
-            double average = (double) sum / grades.length;
-
-            System.out.println("\nSubject " + (j + 1));
-            System.out.println("Average: " + average);
-            System.out.println("Highest Grade: " + highest);
-        }
-    }
-
-    // Letter Grade
-    public static char getLetterGrade(int grade) {
-
-        if (grade >= 85) {
-            return 'A';
-        } else if (grade >= 75) {
-            return 'B';
-        } else if (grade >= 65) {
-            return 'C';
-        } else if (grade >= 50) {
-            return 'D';
+    public static void searchStudent(Student[] students, Scanner sc) {
+        System.out.println("Enter Student ID");
+        int id = sc.nextInt();
+        Student s = searchStudentById(students, id);
+        if (s != null) {
+            System.out.println("Student Info:");
+            s.displayInfo();
         } else {
-            return 'F';
+            System.out.println("Student Not Found");
         }
     }
+
+    public static void updateStudentGrades(Student[] students, Scanner sc) {
+        System.out.println("Enter Student ID");
+        int id = sc.nextInt();
+        Student s = searchStudentById(students, id);
+        if (s != null) {
+            System.out.println("Update Student Grades");
+            double grade;
+            do {
+                System.out.println("Update Math Gade Enter new Grade");
+                grade = sc.nextDouble();
+                s.setMathGrade(grade);
+            } while (grade < 0 || grade > 100);
+            do {
+                System.out.println("Update Science Gade Enter new Grade");
+                grade = sc.nextDouble();
+                s.setScienceGrade(grade);
+
+            } while (grade < 0 || grade > 100);
+            s.displayInfo();
+        } else {
+            System.out.println("Student not found");
+        }
+
+    }
+
+    public static void displayHighestAverage(Student[] students) {
+
+        Student highestStudent = students[0];
+        for (int i = 1; i < students.length; i++) {
+            if (students[i].getAverage() > highestStudent.getAverage()) {
+                highestStudent = students[i];
+            }
+        }
+        System.out.println("Highest Average:");
+        highestStudent.displayInfo();
+    }
+
+    public static void displayPassedStudents(Student[] students) {
+        boolean foundPassed = false;
+        for (Student student : students) {
+            if (student.getAverage() >= 60) {
+                foundPassed = true;
+                student.displayInfo();
+            }
+        }
+        if (!foundPassed) {
+            System.out.println("Passed Students Not Found");
+        }
+    }
+
+    public static void displayPassFailTotals(Student[] students){
+        int passCounter=0;
+        int failCounter=0;
+        for (Student student : students) {
+            if(student.getStatus().equals("Pass")){
+                passCounter++;
+
+            }else if(student.getStatus().equals("Fail")){
+                failCounter++;
+            }
+        }
+        System.out.println("pass Counter: "+passCounter);
+        System.out.println("fail Counter: "+failCounter);
+    }
+
+
 }
