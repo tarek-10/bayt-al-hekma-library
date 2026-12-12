@@ -1,83 +1,25 @@
-public class Student {
-    private final int id;
-    private String name;
-    private double mathGrade;
-    private double scienceGrade;
-    private static int studentCount;
+public class Student extends Member {
+    private final int grade;
 
-    public Student(int id, String name, double mathGrade, double scienceGrade) {
-        this.id = id;
-        this.name = name;
-        setMathGrade(mathGrade);
-        setScienceGrade(scienceGrade);
-        studentCount++;
-    }
-
-    public Student(int id, String name) {
-        this(id, name, 0.0, 0.0);
-    }
-
-    public int getId() {
-        return id;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setMathGrade(double mathGrade) {
-        if (mathGrade >= 0 && mathGrade <= 100) {
-            this.mathGrade = mathGrade;
-        } else {
-            System.out.println("Invalid grade! Grade must be between 0 and 100.");
+    public Student(int id, String name, int grade ) {
+        super(id, name, 3);
+        if (grade < 1 || grade > 12) {
+            throw new IllegalArgumentException("Grade must be between 1 and 12");
         }
+        this.grade = grade;
     }
 
-    public double getMathGrade() {
-        return mathGrade;
+    public int getGrade() {
+        return grade;
     }
 
-    public void setScienceGrade(double scienceGrade) {
-        if (scienceGrade >= 0 && scienceGrade <= 100) {
-            this.scienceGrade = scienceGrade;
-        } else {
-            System.out.println("Invalid grade! Grade must be between 0 and 100.");
-        }
+    @Override
+    public String getType() {
+        return "Student";
     }
 
-    public double getScienceGrade() {
-        return scienceGrade;
+    @Override
+    public String getExtraDetail() {
+        return "Grade: " + grade;
     }
-
-    public double getAverage() {
-        return (getMathGrade() + getScienceGrade()) / 2;
-    }
-
-    public String getStatus() {
-        if (getAverage() >= 60) {
-            return "Pass";
-        } else {
-            return "Fail";
-        }
-    }
-
-    public void displayInfo() {
-        System.out.println("====================================");
-        System.out.println("Student ID: " + getId());
-        System.out.println("Name: " + getName());
-        System.out.println("Math Grade: " + getMathGrade());
-        System.out.println("Science Grade: " + getScienceGrade());
-        System.out.println("Average Score: " + getAverage());
-        System.out.println("Status: " + getStatus());
-        System.out.println("====================================");
-    }
-
-    public static int getStudentCount() {
-        return studentCount;
-    }
-
 }
